@@ -1,0 +1,13 @@
+{
+  "appId": "digital.oxia.goshensignalbot",
+  "appName": "Goshen Signal Bot",
+  "webDir": "www",
+  "backgroundColor": "#0d1020",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
