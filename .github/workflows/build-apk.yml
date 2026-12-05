@@ -1,0 +1,102 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Create project files
+        run: |
+          test -f index.html || (echo "index.html not found in repo root" && exit 1)
+          mkdir -p www && cp index.html www/index.html
+          cat > package.json <<'EOF'
+          {
+            "name": "goshen-signal-bot",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "^6.2.0",
+              "@capacitor/cli": "^6.2.0",
+              "@capacitor/core": "^6.2.0",
+              "sharp": "^0.33.5"
+            }
+          }
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "digital.oxia.goshensignalbot",
+            "appName": "Goshen Signal Bot",
+            "webDir": "www",
+            "backgroundColor": "#0d1020",
+            "server": { "androidScheme": "http", "cleartext": true },
+            "android": { "allowMixedContent": true }
+          }
+          EOF
+          cat > make-icons.js <<'EOF'
+          const sharp = require('sharp');
+          const fs = require('fs'), path = require('path');
+          const R = 'branding/res';
+          const GLYPH = `<g fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M40 134 76 92 104 118 152 56"/><path d="M128 52h26v26"/></g><g fill="#fff"><circle cx="40" cy="134" r="6"/><circle cx="76" cy="92" r="6"/><circle cx="104" cy="118" r="6"/><circle cx="152" cy="56" r="6"/><circle cx="154" cy="78" r="6"/></g>`;
+          const GRAD = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b5bf0"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>`;
+          const svg = (vb, body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}">${GRAD}${body}</svg>`);
+
+          const legacy = svg(192, `<rect width="192" height="192" rx="44" fill="url(#g)"/>${GLYPH}`);
+          const round  = svg(192, `<circle cx="96" cy="96" r="96" fill="url(#g)"/><g transform="translate(96 96) scale(0.82) translate(-97 -93)">${GLYPH}</g>`);
+          const fg     = svg(108, `<g transform="translate(54 54) scale(0.40) translate(-97 -93)">${GLYPH}</g>`);
+          const bg     = svg(108, `<rect width="108" height="108" fill="url(#g)"/>`);
+          const dens = { mdpi:1, hdpi:1.5, xhdpi:2, xxhdpi:3, xxxhdpi:4 };
+
+          (async () => {
+            for (const [d, m] of Object.entries(dens)) {
+              const dir = path.join(R, `mipmap-${d}`); fs.mkdirSync(dir, {recursive:true});
+              const s = Math.round(48*m), a = Math.round(108*m);
+              await sharp(legacy).resize(s,s).png().toFile(`${dir}/ic_launcher.png`);
+              await sharp(round).resize(s,s).png().toFile(`${dir}/ic_launcher_round.png`);
+              await sharp(fg).resize(a,a).png().toFile(`${dir}/ic_logo_fg.png`);
+              await sharp(bg).resize(a,a).png().toFile(`${dir}/ic_logo_bg.png`);
+            }
+            const any = path.join(R, 'mipmap-anydpi-v26'); fs.mkdirSync(any, {recursive:true});
+            const xml = `<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@mipmap/ic_logo_bg"/>\n    <foreground android:drawable="@mipmap/ic_logo_fg"/>\n</adaptive-icon>\n`;
+            fs.writeFileSync(`${any}/ic_launcher.xml`, xml);
+            fs.writeFileSync(`${any}/ic_launcher_round.xml`, xml);
+            // splash
+            const dr = path.join(R, 'drawable'); fs.mkdirSync(dr, {recursive:true});
+            await sharp(legacy).resize(288,288).png().toFile(`${dr}/splash_logo.png`);
+            fs.writeFileSync(`${dr}/splash.xml`, `<?xml version="1.0" encoding="utf-8"?>\n<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n    <item><shape android:shape="rectangle"><solid android:color="#0D1020"/></shape></item>\n    <item><bitmap android:src="@drawable/splash_logo" android:gravity="center"/></item>\n</layer-list>\n`);
+          })();
+          EOF
+
+      - run: npm install
+      - name: Generate icons from logo
+        run: node make-icons.js
+      - run: npx cap add android
+      - run: npx cap sync android
+      - name: Apply Oxia logo (icons + splash)
+        run: |
+          find android/app/src/main/res -name 'splash.png' -delete
+          cp -r branding/res/* android/app/src/main/res/
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GoshenSignalBot-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
