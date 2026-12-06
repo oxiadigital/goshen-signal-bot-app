@@ -1,0 +1,11 @@
+# Dependencies (installed by CI)
+node_modules/
+
+# Capacitor generates the native project during the build
+android/
+ios/
+
+# Logs / OS junk
+*.log
+.DS_Store
+Thumbs.db

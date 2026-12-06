@@ -79,10 +79,13 @@ jobs:
           })();
           EOF
 
-      - run: npm install
+      - run: npm install --no-audit --no-fund
       - name: Generate icons from logo
         run: node make-icons.js
-      - run: npx cap add android
+      - name: Add Android platform
+        run: |
+          rm -rf android
+          npx cap add android
       - run: npx cap sync android
       - name: Apply Oxia logo (icons + splash)
         run: |
