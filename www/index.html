@@ -28,6 +28,7 @@ button{cursor:pointer;font-weight:600}button:disabled{opacity:.5}
 .go,.ghost{display:flex;align-items:center;justify-content:center;gap:8px}
 .go{border:0;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));padding:15px;font-size:16px}
 .ghost{background:var(--chip);border-color:transparent;color:var(--ac)}
+.btns{display:flex;gap:8px}.btns>button{flex:1}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{flex:none;padding:8px 14px;border-radius:20px;background:var(--chip);border-color:transparent;font-size:13px;color:var(--mu)}
 .chips button.on{background:var(--ac);color:#fff}
@@ -119,9 +120,9 @@ nav .badge{position:absolute;top:-2px;right:8px;min-width:16px;height:16px;paddi
 </section>
 <section class="v" id="v-set" hidden>
  <div class="card"><h3 data-i="ds"></h3>
-  <div class="set"><span data-i="reload"></span><input id="relay" type="text" placeholder="http://localhost:3001"></div>
+  <div class="set"><span data-i="reload"></span><input id="relay" type="text" placeholder="https://openfeed.oxia.digital"></div>
   <div class="m" id="p2pw" data-i="p2pw"></div>
-  <button id="reload" class="ghost" data-i="reload"></button>
+  <div class="btns"><button id="reload" class="ghost" data-i="reload"></button><button id="testrelay" class="ghost" data-i="testRelay"></button></div>
  </div>
  <div class="card"><h3 data-i="broker"></h3>
   <div class="set"><span data-i="broker"></span><input id="broker" type="text" placeholder="Pocket Option"></div>
@@ -219,7 +220,7 @@ function smartGale(c,dir,c0){const ok=c0&&c0.length>=60,tn=trendScore(c),t0=ok?t
  return r('skip',0)}
 
 /* ================= state ================= */
-const DEF={asset:'auto',tf:1,lead:2,gale:2,stake:1,mult:2.2,pay:92,minq:'medium',auto:true,skp:true,xst:true,x7:true,x20:false,sg:false,tz:'auto',relay:'http://localhost:3001',cat:'All',fav:[],jr:[],ver:1,lang:'en'};
+const DEF={asset:'auto',tf:1,lead:2,gale:2,stake:1,mult:2.2,pay:92,minq:'medium',auto:true,skp:true,xst:true,x7:true,x20:false,sg:false,tz:'auto',relay:'https://openfeed.oxia.digital',cat:'All',fav:[],jr:[],ver:1,lang:'en'};
 let S=Object.assign({},DEF);
 try{const sv=JSON.parse(localStorage.getItem('goshen')||'{}');if(sv&&typeof sv==='object')Object.assign(S,sv)}catch(e){}
 if(S.ver!==1){S.ver=1}
@@ -233,6 +234,10 @@ const L={
  es:{nScan:'Escáner',nMkt:'Mercado',nJr:'Registro',nSet:'Ajustes',scan:'Analizar',all:'Escanear mercado',stop:'Detener',auto:'Auto-escaneo al cierre de vela',kz:'Solo kill zones (Londres / NY AM)',minq:'Calidad mín',low:'Baja',medium:'Media',high:'Alta',bt:'Backtest',save:'Guardar',asset:'Activo',tf:'Temporalidad',pay:'Pago',pat:'Patrones',agr:'Acuerdo',be:'Break-even',buy:'COMPRA',sell:'VENTA',none:'SIN OPERACIÓN',out:'Fuera de kill zone: señal omitida.',sigs:'señales',wr:'Ganancia entrada',nosig:'Sin señales en este período.',jr:'Registro',clr:'Limpiar pantalla',disc:'Herramienta educativa, no asesoría financiera. Precios OTC del broker: prueba en backtest y registro en demo primero.',closed:'Mercado forex cerrado (fin de semana). Señales no válidas.',one:'Advertencia: tus señales recientes van todas en la misma dirección. El resultado refleja la tendencia, no la habilidad.',ewr:'Tasa acierto entrada (sin gale)',nog:'Net sin gale',gnote:'G1/G2 = primera entrada perdida, gale recuperó. Pérdidas rescatadas, no victorias limpias. Toca una fila para ver velas.',busy:'Una señal anterior sigue activa (ciclo gale): esta se omite.',ns:'Próximo escaneo en',fd:'Historial escaneos',sg:'Omitir nuevas señales durante ciclo gale',ld:'Vela entrada',lead1:'Próxima vela',lead2:'2ª vela siguiente',lead3:'3ª vela siguiente',dly:'La entrada se movió a vela posterior (retraso datos o poco tiempo): la señal es más antigua.',pv:'Vista previa',prev:'Vista previa: la vela se está formando. Chequeo final segundos antes.',fin:'chequeo final antes entrada',now:'ahora',late:'Datos atrasados: vela entrada ya abierta. Reescanea.',cd:'Próxima vela en',ent:'Entrar',exp:'Señal expirada: espera próximo escaneo',dem:'Fuente demo: datos simulados.',nr:'Resultado neto (unidades apuesta)',gl:'Plan gale',lv:'Niveles gale',off:'Apagado',g1:'1er gale',g2:'2º gale',sk:'Apuesta',mu:'Multiplicador',tz:'Zona horaria',ds:'Fuente de datos',gw:'El gale multiplica tu apuesta tras cada pérdida. No mejora tus odds, una racha perdedora sale caro: ver Riesgo total.',en0:'Entrada',rk:'Riesgo total',language:'Idioma',All:'Todos',Currencies:'Divisas',Cryptocurrencies:'Cripto',Commodities:'Materias primas',Stocks:'Acciones',Indices:'Índices',Favorites:'Favoritos',advSettings:'Ajustes avanzados',advSettingsDesc:'Indicadores de score opcionales y comportamiento del gale. Aplican al próximo escaneo, escaneo de mercado y backtest.',xst:'Estocástico (14,3) en el score',x7:'SMA 7 (M7) en el score',x20:'SMA 20/50 (M20) tendencia en el score',sg:'Smart gale (revisar tendencia)',lead:'Vela entrada',gale:'Gale',stake:'Apuesta',mult:'Multiplicador',skp:'Omitir señales en ciclo gale',pay:'Payout %',minq:'Calidad mín',broker:'Broker',reload:'Recargar feed + pares',p2pw:'Open Feed comparte velas de extensiones opt-in. Nada sale de este dispositivo.',autoTrade:'Auto trade en señal (órdenes reales)',atArmedDemo:'Auto trade armado (cuenta demo).',atArmedLive:'Auto trade armado — cuenta REAL, dinero real!',atMissed:'ventana entrada/gale perdida',atSkip:'smart gale: gale omitido (seguro)',atWon:'ganado',mktNoteSkipped:'Omitido: ciclo gale activo',mktNoData:'Sin señales aún.',mktIdle:'Escaneo mercado inactivo.',mktScanning:'escaneando…',mktFetching:'obteniendo…',mktStopped:'detenido · señales',mktWaiting:'esperando próxima vela',mktExpired:'Expirado',mktAdd:'Añadir señal',mktIgn:'Ignorar',mktScore:'Score',mktCd:'Cuenta atrás',mktDetail:'Detalle',mktRowNoSignal:'no',mktRowSignal:'señal',mktRowsScanned:'escaneados',mktRounds:'rondas',mktSignals:'señales',mktAutoTrade:'Auto trade señales',mktAutoTradeDesc:'Registra cada señal mercado como Añadir, sin mover gráfico.',mktTapDetail:'Toca una fila para añadirla al registro o ignorarla.',mktAutoTradeSignal:'Auto trade signal',atGaleDesc:'El gale multiplica tu apuesta tras cada pérdida. No mejora tus odds, una racha perdedora sale caro: ver Riesgo total.',aboutTitle:'Acerca de',aboutDesc:'Goshen Signal Bot es una herramienta educativa gratis. Ajustes y registro quedan en este dispositivo.',creator:'Creador',devContact:'Contacto dev',website:'Web',donate:'Donar',jrRecent:'Reciente',jrRecords:'Archivo',jrClear:'Limpiar pantalla',jrFilterDate:'Filtrar por fecha',jrNoSignals:'Sin señales en pantalla.',jrNoEntries:'Sin entradas en registro.',jrDayStats:'W {0} · G1 {1} · G2 {2} · L {3}<br>Net {4} · sin gale {5}',jrSignalSkip:'🛡 omitido por smart gale',jrEntry:'Entrada',jrGale:'G{0}',jrWin:'✓',jrLoss:'✗',jrUp:'▲',jrDown:'▼',patNone:'Sin patrones',sigNone:'–',sigWait:'esperando vela de entrada',modeLive:'● OPEN FEED',modeOffline:'● FUERA DE LÍNEA',errOffline:'Relay inalcanzable. Activa Open Feed en la extensión Goshen y mantén una pestaña broker abierta.',errNoCandles:'Recopilando datos broker: {0}/60 velas cerradas para {1} a {2} min.',errFeed:'Open Feed: {0} — {1} a {2} min. Usa 1 min y mantén la extensión Goshen en este broker con Open Feed.',errNoPairData:'Este par no tiene velas compartidas. Mantén la extensión en él con Open Feed.',errSkippedGale:'Omitido: ciclo gale activo.',errCopied:'Señal copiada.'},
  pt:{nScan:'Scanner',nMkt:'Mercado',nJr:'Registro',nSet:'Ajustes',scan:'Analisar',all:'Escanear mercado',stop:'Parar',auto:'Auto-análise a cada fechamento de vela',kz:'Só kill zones (Londres / NY AM)',minq:'Qualidade mín',low:'Baixa',medium:'Média',high:'Alta',bt:'Backtest',save:'Salvar',asset:'Ativo',tf:'Tempo gráfico',pay:'Retorno',pat:'Padrões',agr:'Concordância',be:'Break-even',buy:'COMPRA',sell:'VENDA',none:'SEM OPERAÇÃO',out:'Fora de kill zone: sinal ignorado.',sigs:'sinais',wr:'Acerto entrada',nosig:'Sem sinais neste período.',jr:'Registro',clr:'Limpar tela',disc:'Ferramenta educacional, não aconselhamento financeiro. Preços OTC da corretora: teste no backtest e registro na demo antes.',closed:'Mercado forex fechado (fim de semana). Sinais inválidos.',one:'Atenção: seus sinais recentes vão todos na mesma direção. O resultado reflete a tendência, não a habilidade.',ewr:'Taxa acerto entrada (sem gale)',nog:'Net sem gale',gnote:'G1/G2 = primeira entrada perdeu, gale recuperou. Perdas resgatadas, não vitórias limpas. Toque uma linha para ver velas.',busy:'Um sinal anterior ainda roda (ciclo gale): este é ignorado.',ns:'Próxima análise em',fd:'Histórico scans',sg:'Ignorar novos sinais durante ciclo gale',ld:'Vela entrada',lead1:'Próxima vela',lead2:'2ª vela seguinte',lead3:'3ª vela seguinte',dly:'A entrada foi movida para vela posterior (atraso dados ou pouco tempo): o sinal é mais antigo.',pv:'Prévia',prev:'Prévia: a vela está formando. Checagem final segundos antes.',fin:'checagem final antes entrada',now:'agora',late:'Dados atrasados: vela entrada já aberta. Reanalise.',cd:'Próxima vela em',ent:'Entrar',exp:'Sinal expirado: aguarde próxima análise',dem:'Fonte demo: dados simulados.',nr:'Resultado líquido (unidades aposta)',gl:'Plano gale',lv:'Níveis gale',off:'Desligado',g1:'1º gale',g2:'2º gale',sk:'Aposta',mu:'Multiplicador',tz:'Fuso',ds:'Fonte de dados',gw:'O gale multiplica sua aposta após cada perda. Não melhora seus odds, uma sequência perdedora fica cara: ver Risco total.',en0:'Entrada',rk:'Risco total',language:'Idioma',All:'Todos',Currencies:'Moedas',Cryptocurrencies:'Cripto',Commodities:'Commodities',Stocks:'Ações',Indices:'Índices',Favorites:'Favoritos',advSettings:'Ajustes avançados',advSettingsDesc:'Indicadores de score opcionais e comportamento do gale. Aplicam à próxima análise, análise de mercado e backtest.',xst:'Estocástico (14,3) no score',x7:'SMA 7 (M7) no score',x20:'SMA 20/50 (M20) tendência no score',sg:'Smart gale (rever tendência)',lead:'Vela entrada',gale:'Gale',stake:'Aposta',mult:'Multiplicador',skp:'Pular sinais em ciclo gale',pay:'Payout %',minq:'Qualidade mín',broker:'Corretora',reload:'Recarregar feed + pares',p2pw:'Open Feed compartilha velas de extensões opt-in. Nada sai deste dispositivo.',autoTrade:'Auto trade no sinal (ordens reais)',atArmedDemo:'Auto trade armado (conta demo).',atArmedLive:'Auto trade armado — conta REAL, dinheiro real!',atMissed:'janela entrada/gale perdida',atSkip:'smart gale: gale pulado (seguro)',atWon:'ganhou',mktNoteSkipped:'Ignorado: ciclo gale ativo',mktNoData:'Sem sinais ainda.',mktIdle:'Scan mercado inativo.',mktScanning:'escaneando…',mktFetching:'obtendo…',mktStopped:'parado · sinais',mktWaiting:'esperando próxima vela',mktExpired:'Expirado',mktAdd:'Adicionar sinal',mktIgn:'Ignorar',mktScore:'Score',mktCd:'Contagem',mktDetail:'Detalhe',mktRowNoSignal:'não',mktRowSignal:'sinal',mktRowsScanned:'escaneados',mktRounds:'rodadas',mktSignals:'sinais',mktAutoTrade:'Auto trade sinais',mktAutoTradeDesc:'Registra cada sinal mercado como Adicionar, sem mover gráfico.',mktTapDetail:'Toque uma linha para adicioná-la ao registro ou ignorá-la.',mktAutoTradeSignal:'Auto trade signal',atGaleDesc:'O gale multiplica sua aposta após cada perda. Não melhora seus odds, uma sequência perdedora fica cara: ver Risco total.',aboutTitle:'Sobre',aboutDesc:'Goshen Signal Bot é uma ferramenta educacional grátis. Ajustes e registro ficam neste dispositivo.',creator:'Criador',devContact:'Contato dev',website:'Site',donate:'Doar',jrRecent:'Recente',jrRecords:'Arquivo',jrClear:'Limpar tela',jrFilterDate:'Filtrar por data',jrNoSignals:'Sem sinais na tela.',jrNoEntries:'Sem entradas no registro.',jrDayStats:'W {0} · G1 {1} · G2 {2} · L {3}<br>Net {4} · sem gale {5}',jrSignalSkip:'🛡 pulado por smart gale',jrEntry:'Entrada',jrGale:'G{0}',jrWin:'✓',jrLoss:'✗',jrUp:'▲',jrDown:'▼',patNone:'Sem padrões',sigNone:'–',sigWait:'esperando vela de entrada',modeLive:'● OPEN FEED',modeOffline:'● OFFLINE',errOffline:'Relay inalcançável. Ative Open Feed na extensão Goshen e mantenha uma aba broker aberta.',errNoCandles:'Coletando dados broker: {0}/60 velas fechadas para {1} a {2} min.',errFeed:'Open Feed: {0} — {1} a {2} min. Use 1 min e mantenha a extensão Goshen neste broker com Open Feed.',errNoPairData:'Este par não tem velas compartilhadas. Mantenha a extensão nele com Open Feed.',errSkippedGale:'Ignorado: ciclo gale ativo.',errCopied:'Sinal copiado.'}
 };
+Object.assign(L.en,{testRelay:'Test relay',testing:'Testing',relayOk:'Relay OK',relayFail:'Relay failed'});
+Object.assign(L.fr,{testRelay:'Tester le relais',testing:'Test en cours',relayOk:'Relais OK',relayFail:'Échec du relais'});
+Object.assign(L.es,{testRelay:'Probar relé',testing:'Probando',relayOk:'Relé OK',relayFail:'Falló el relé'});
+Object.assign(L.pt,{testRelay:'Testar relay',testing:'Testando',relayOk:'Relay OK',relayFail:'Falha no relay'});
 const t=k=>(L[S.lang]&&L[S.lang][k])||L.en[k];
 function lang(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
  $('#disc').textContent=t('disc');$('#msl').textContent=SCAN.on?t('stop'):t('all');
@@ -244,12 +249,15 @@ const TFO=[1,2,3,5,10];
 const TYPE_NAMES={1:'Currencies',2:'Cryptocurrencies',3:'Commodities',4:'Stocks',5:'Indices'};
 const CATS=['All','Currencies','Cryptocurrencies','Commodities','Stocks','Indices','Favorites'];
 const FALLBACK=['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD','EURGBP','EURJPY','GBPJPY','AUDNZD','BTCUSD','ETHUSD'];
-let CAT={},HAVE=[],LC=[],LV=null,busy=0,lastB=-1,jrClearedAt=0;
+let CAT={},HAVE=[],LC=[],LV=null,busy=0,lastB=-1,jrClearedAt=0,LIVE=false;
 const SCAN={on:false,hit:false,q:[],i:0,res:{},ign:new Set(),round:0,busy:false};
 const beep=()=>{try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.15)}catch(e){}};
 const srv=()=>Date.now();
 const SKEW=120000;
-const relayBase=()=>((S.relay||'http://localhost:3001')+'').trim().replace(/\/+$/,'');
+const DEF_RELAY='https://openfeed.oxia.digital';
+const normalizeRelay=v=>{let s=(v==null?'':String(v)).trim().replace(/\/+$/,'');if(!s)return DEF_RELAY;if(!/^https?:\/\//i.test(s))s='https://'+s.replace(/^\/+/,'');return s;};
+const relayBase=()=>normalizeRelay(S.relay);
+if(window.Capacitor&&/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/i.test(String(S.relay||''))){S.relay=DEF_RELAY;save();}
 const labelOf=c=>(CAT[c]&&CAT[c].label)||c;
 const payOf=c=>(CAT[c]&&CAT[c].pay)||+S.pay||0;
 const COMMO_SYM=new Set(['XAUUSD','XAGUSD','XPTUSD','XPDUSD','XNGUSD','UKBRENT','USCRUDE']);
@@ -281,7 +289,14 @@ const be=()=>(10000/(100+S.pay)).toFixed(1)+'%';
 if(!S.broker)S.broker='Pocket Option';
 
 /* ================= Open Feed ================= */
-async function getJSON(url,opts){const r=await fetch(url,opts);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function getJSON(url,opts){
+ let r;
+ try{ r=await fetch(url,opts); }catch(e){ throw Error('Network error reaching '+url+' ('+((e&&e.message)||e)+')'); }
+ const txt=await r.text();
+ if(!r.ok)throw Error('HTTP '+r.status+' from '+url);
+ if(txt.trimStart().charAt(0)==='<')throw Error('Relay returned HTML, not JSON, from '+url+' — check the Relay URL');
+ try{ return JSON.parse(txt); }catch(e){ throw Error('Invalid JSON from '+url); }
+}
 async function fetchCandles(code,tf,limit=400){
  const url=`${relayBase()}/api/candles/${encodeURIComponent(code)}?timeframe=${tf}m&limit=${Math.min(2000,limit)}&broker=${encodeURIComponent(S.broker)}&p2p=1`;
  const d=await getJSON(url);
@@ -297,18 +312,19 @@ async function loadMeta(){
   (ci.assets||[]).forEach(a=>{if(a&&a.symbol)next[a.symbol]={symbol:a.symbol,label:a.label||a.symbol,pay:+a.pay||0,type:+a.type||0,otc:a.otc?1:0}});
   HAVE=(pi.pairs||[]).map(p=>p.symbol).filter(Boolean);
   HAVE.forEach(s=>{if(!next[s])next[s]={symbol:s,label:s,pay:+S.pay||92,type:0,otc:1}});
-  CAT=next;
+  CAT=next;LIVE=true;
   setMode();renderCats();renderPairs();
   $('#p2pw').textContent=HAVE.length?`${t('mktIdle')}: ${HAVE.length} ${t('mktRowsScanned')}, ${Object.keys(CAT).length} ${t('sigs')}.`:'Open Feed online, but no shared pairs yet. Enable Open Feed in the Goshen extension and keep a broker tab open.';
   return true;
  }catch(e){
+  LIVE=false;
   if(!Object.keys(CAT).length)CAT={};if(!HAVE.length)HAVE=FALLBACK.slice();
   setMode();renderCats();renderPairs();
   $('#p2pw').textContent=t('errOffline').replace('{0}',relayBase())+' — '+e.message;
   return false;
  }
 }
-function setMode(){const m=$('#mode'),live=!!(HAVE.length||Object.keys(CAT).length);m.textContent=live?t('modeLive'):t('modeOffline');m.className='b'+(live?'':' w')}
+function setMode(){const m=$('#mode'),live=LIVE;m.textContent=live?t('modeLive'):t('modeOffline');m.className='b'+(live?'':' w')}
 function renderCats(){const box=$('#cats');box.innerHTML=CATS.map(c=>`<button data-c="${c}" class="${c===S.cat?'on':''}">${t(c)}</button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;save();renderCats();renderPairs()})}
 function pairSet(){
  const set=new Set();HAVE.forEach(c=>set.add(c));Object.keys(CAT).forEach(c=>{if(payOk(c))set.add(c)});
@@ -514,8 +530,9 @@ function buildSettings(){
  setChk('x20','x20',()=>{SCAN.res={};drawMkt();if(LV)scan()});
  setChk('sg','sg',()=>{if(LV)draw()});
  setChk('auto','auto');
- const rel=$('#relay');rel.value=S.relay;rel.onchange=()=>{S.relay=(rel.value||'').trim().replace(/\/+$/,'');rel.value=S.relay;save();loadMeta().then(()=>scan())};
- $('#reload').onclick=()=>{loadMeta().then(()=>scan())};
+ const rel=$('#relay');rel.value=S.relay;rel.onchange=()=>{S.relay=normalizeRelay(rel.value);rel.value=S.relay;save();loadMeta().then(()=>scan())};
+ $('#reload').onclick=()=>{S.relay=normalizeRelay(rel.value);rel.value=S.relay;save();loadMeta().then(()=>scan())};
+ $('#testrelay').onclick=async()=>{S.relay=normalizeRelay(rel.value);rel.value=S.relay;save();const out=$('#p2pw');out.textContent=t('testing')+' '+relayBase()+' …';try{const h=await getJSON(relayBase()+'/health');out.textContent=t('relayOk')+' · '+relayBase()+' · persistent:'+(h.persistent?'yes':'no')+' · '+(h.time||'');setErr('','ok')}catch(e){out.textContent=t('relayFail')+' · '+relayBase()+' — '+e.message;setErr(e.message,'bad')}};
 }
 
 /* ================= init ================= */
