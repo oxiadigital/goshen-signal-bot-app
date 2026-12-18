@@ -1,5 +1,4 @@
-# Goshen Signal Bot – Android APK
-
+# Goshen Signal Bot – Android APK (v1.1.0)
 Your index.html is already in `www/`. Pick ONE way to build:
 
 ## Option A – No installs (GitHub, ~5 min)
@@ -24,7 +23,14 @@ adaptive) and the launch screen are in `branding/res/` and are copied into the
 Android project automatically during the build.
 
 ## Updating the app later
-Replace `www/index.html`, then re-run the build.
+1. Edit `www/index.html` (and keep `../goshen-signal-bot-html-app/index.html` in sync).
+2. Add your notes at the top of `CHANGELOG.md` under a new `## [x.y.z] - YYYY-MM-DD` heading.
+3. Run `npm run version:sync` (the build workflow runs it automatically too):
+   it stamps that version into the app's About card, `package.json`, this README and the Android
+   `versionName` / `versionCode`. `npm run version:check` verifies everything matches.
+4. Re-run the build.
+
+Current app version: 1.1.0 (journal/engine behavior matches Chrome extension v1.13.13).
 
 ## Notes
 - The config allows plain http:// calls so the app can reach your relay

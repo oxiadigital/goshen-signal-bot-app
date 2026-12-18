@@ -1,8 +1,12 @@
 {
   "name": "goshen-signal-bot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Goshen Signal Bot - Android app by Oxia Digital",
+  "scripts": {
+    "version:sync": "node scripts/sync-version.mjs",
+    "version:check": "node scripts/sync-version.mjs --check"
+  },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/cli": "^6.2.0",

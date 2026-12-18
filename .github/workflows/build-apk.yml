@@ -25,7 +25,6 @@ jobs:
           cat > package.json <<'EOF'
           {
             "name": "goshen-signal-bot",
-            "version": "1.0.0",
             "private": true,
             "dependencies": {
               "@capacitor/android": "^6.2.0",
@@ -79,6 +78,9 @@ jobs:
           })();
           EOF
 
+      - name: Sync app version from CHANGELOG.md
+        run: node scripts/sync-version.mjs
+
       - run: npm install --no-audit --no-fund
       - name: Generate icons from logo
         run: node make-icons.js
@@ -87,6 +89,10 @@ jobs:
           rm -rf android
           npx cap add android
       - run: npx cap sync android
+      - name: Stamp app version into Android project
+        run: |
+          node scripts/sync-version.mjs
+          node scripts/sync-version.mjs --check
       - name: Apply Oxia logo (icons + splash)
         run: |
           find android/app/src/main/res -name 'splash.png' -delete
