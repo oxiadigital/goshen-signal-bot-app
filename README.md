@@ -1,4 +1,4 @@
-# Goshen Signal Bot – Android APK (v1.1.0)
+# Goshen Signal Bot – Android APK (v1.1.1)
 Your index.html is already in `www/`. Pick ONE way to build:
 
 ## Option A – No installs (GitHub, ~5 min)
