@@ -160,7 +160,7 @@ nav .badge{position:absolute;top:-2px;right:8px;min-width:16px;height:16px;paddi
  </div>
  <div class="card"><h3 data-i="aboutTitle"></h3>
   <div class="m" data-i="aboutDesc"></div>
-   <div class="kv"><span data-i="version"></span><b id="ver">1.1.1</b></div>
+   <div class="kv"><span data-i="version"></span><b id="ver">1.1.2</b></div>
    <div class="kv"><span data-i="creator"></span><b>OXiA Digital</b></div>
   <div class="kv"><span data-i="devContact"></span><a href="mailto:dev@oxia.digital">dev@oxia.digital</a></div>
   <div class="kv"><span data-i="website"></span><a href="http://oxia.digital/agency" target="_blank" rel="noopener noreferrer">oxia.digital/agency</a></div>
@@ -473,10 +473,9 @@ async function scan(){if(busy)return;busy=1;$('#scan').disabled=true;lastB=Math.
   LC=c;await resolveAll();
   if(c.length<60){LV={wait:c.length,a};draw();setErr(t('errNoCandles').replace('{0}',c.length).replace('{1}',labelOf(a)).replace('{2}',S.tf),'');return}
   const v=verdict(analyze(c)),last=c[c.length-1],st=S.tf*60000,now=srv();
-  const stale=now-last.t>(S.tf*3+5)*60000; // feed paused / market closed: never log an entry that has no candle to resolve
   let tg=last.t+S.lead*st;while(tg<now+20000)tg+=st;
   const bz=signalBlocked(a,S.tf,tg,now);
-  LV={a,v,tg,hz:Math.round((tg-last.t)/st),at:now,mk:bz?t('busy'):stale?t('closed'):''};
+  LV={a,v,tg,hz:Math.round((tg-last.t)/st),at:now,mk:bz?t('busy'):''};
   if(v.d&&!LV.mk){logSig(a,v,tg);if(S.auto)beep()}
   setErr('');draw();chart(c);
  }catch(e){setErr(e.message,'bad');LV=null;draw()}
@@ -495,7 +494,6 @@ async function scanStep(){if(!SCAN.on||SCAN.busy)return;
  if(SCAN.ign.has(code)){SCAN.i++;drawMkt();setTimeout(scanStep,60);return}
  SCAN.busy=true;drawMkt();const tg=entryTg(srv());
  try{const c=closedOf(await fetchCandles(code,S.tf,300),S.tf);const r=SCAN.res[code]=c.length>=60?{n:c.length,v:verdict(analyze(c)),last:c[c.length-1].t,tg}:{n:c.length,v:null,tg};
-  if(r.v&&srv()-r.last>(S.tf*3+5)*60000){r.v.d=0;r.v.conf=0} // stale feed / market closed: no signal from an old candle
   if(S.btMin>0)r.bt=btStats(c);
   if(r.v&&r.v.d)autoAddMarket(code,r)}
  catch(e){SCAN.res[code]={n:0,v:null,err:e.message,tg}}
